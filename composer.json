@@ -1,0 +1,37 @@
+{
+  "name": "philiagus/figment-migration",
+  "description": "PHP Figment Framework: Handling migrations",
+  "type": "library",
+  "license": "MIT",
+  "keywords": [
+    "php",
+    "figment",
+    "migration"
+  ],
+  "authors": [
+    {
+      "name": "Andreas Eicher",
+      "email": "philiagus@philiagus.de",
+      "role": "lead"
+    }
+  ],
+  "require": {
+    "php": ">=8.4",
+    "philiagus/parser": "dev-master"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "*",
+    "phpspec/prophecy-phpunit": "*",
+    "ext-xdebug": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Philiagus\\Figment\\Migration\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Philiagus\\Figment\\Migration\\Test\\": "tests/"
+    }
+  }
+}
