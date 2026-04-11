@@ -46,11 +46,11 @@ readonly class MigrationExecute implements Command
         /**
          * @var Contract\Migration $migration
          */
-        foreach($sequence as $index => [$direction, $migration]) {
+        foreach ($sequence as $index => [$direction, $migration]) {
             $executors[$index] = $migration->closure->getExecutor($this->container, $logger);
         }
 
-        foreach($sequence as $index => [$direction, $migration]) {
+        foreach ($sequence as $index => [$direction, $migration]) {
             if ($direction === Direction::UP) {
                 $terminal->stdout->out(
                     Color::GREEN, 'Up migrating ',
