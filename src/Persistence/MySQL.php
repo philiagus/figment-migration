@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace Philiagus\Figment\Migration\Persistence;
 
-use Philiagus\Figment\Container\Attribute\Instance;
+use Philiagus\Figment\Container\Attribute\Inject;
 use Philiagus\Figment\DBH\Contract\DatabaseHandler;
 use Philiagus\Figment\Migration\Contract;
 use Philiagus\Figment\Migration\Contract\Migration;
@@ -15,7 +15,7 @@ class MySQL implements Contract\Persistence
 {
 
     public function __construct(
-        #[Instance('figment.migration.mysql-dbh')] private DatabaseHandler $dbh
+        #[Inject('figment.migration.mysql-dbh')] private DatabaseHandler $dbh
     )
     {
     }

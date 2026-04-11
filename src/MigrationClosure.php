@@ -11,9 +11,7 @@ readonly class MigrationClosure implements Contract\MigrationClosure {
     private \ReflectionFunction $reflection;
     private array $dependencies;
 
-    public function __construct(
-        private \Closure $closure
-    ) {
+    public function __construct(private \Closure $closure) {
         $this->reflection = new \ReflectionFunction($this->closure);
     }
 

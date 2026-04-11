@@ -7,22 +7,7 @@ namespace Philiagus\Figment\Migration;
 readonly class Depends
 {
 
-    private array $targets;
-
-    public function __construct(
-        string ...$targets
-    )
+    public function __construct(public string $name)
     {
     }
-
-    public function getDTO(): DependencyDTO
-    {
-        return new DependencyDTO($this->realm, $this->name);
-    }
-
-    public function getTargets(string $defaultRealm): array
-    {
-        
-    }
-
 }

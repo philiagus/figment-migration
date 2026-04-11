@@ -7,7 +7,7 @@ use Philiagus\Figment\Cli\Contract\Command;
 use Philiagus\Figment\Cli\Contract\Terminal;
 use Philiagus\Figment\Cli\EscapeCode\Color;
 use Philiagus\Figment\Cli\EscapeCode\Format;
-use Philiagus\Figment\Container\Attribute\Instance;
+use Philiagus\Figment\Container\Attribute\Inject;
 use Philiagus\Figment\Migration\Contract;
 use Philiagus\Figment\Migration\Enum\MigrationStatus;
 use Philiagus\Figment\Migration\MigrationStatusDTO;
@@ -16,7 +16,7 @@ class MigrationSetup implements Command
 {
 
     public function __construct(
-        #[Instance('figment.migration.persistence')] private Contract\Persistence $persistence
+        #[Inject('figment.migration.persistence')] private Contract\Persistence $persistence
     )
     {
     }
