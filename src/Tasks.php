@@ -3,10 +3,9 @@ declare(strict_types=1);
 
 namespace Philiagus\Figment\Migration;
 
+use Philiagus\Figment\Migration\Contract;
 use Philiagus\Figment\Container\Contract\Container;
 use Philiagus\Figment\Container\Contract\PreparedFunction;
-use Philiagus\Figment\Migration\Contract\MigrationLogger;
-use Philiagus\Figment\Migration\Enum\MigrationResult;
 
 class Tasks implements Contract\TaskCollector, Contract\TaskExecutor
 {
@@ -16,17 +15,18 @@ class Tasks implements Contract\TaskCollector, Contract\TaskExecutor
 
     public function __construct(
         private readonly Container $container,
-        private readonly MigrationLogger $logger
+        private readonly Contract\Logger $logger
     )
     {
     }
 
     public function task(string $name, ?\Closure $up = null, ?\Closure $down = null): Contract\TaskCollector
     {
+        $arguments = ['logger' => $this->logger];
         $this->tasks[] = [
             $name,
-            $up !== null ? $this->container->prepare($up) : null,
-            $down !== null ? $this->container->prepare($up) : null,
+            $up !== null ? $this->container->prepare($up, $arguments) : null,
+            $down !== null ? $this->container->prepare($down, $arguments) : null,
         ];
 
         return $this;
@@ -36,17 +36,17 @@ class Tasks implements Contract\TaskCollector, Contract\TaskExecutor
     {
         foreach($this->tasks as [$name, $up]) {
             if($up === null) continue;
-            $this->logger->logTaskStart($name);
-            $up->execute();
+            $this->logger->log("  -> $name");
+            $up();
         }
     }
 
     public function down(): void
     {
-        foreach(array_reverse($this->tasks) as [$name, 2 => $down]) {
+        foreach(array_reverse($this->tasks) as [0 => $name, 2 => $down]) {
             if($down === null) continue;
-            $this->logger->logTaskStart($name);
-            $down->execute();
+            $this->logger->log("  -> Undoing '$name'");
+            $down();
         }
     }
 }

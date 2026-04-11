@@ -23,11 +23,11 @@ class MySQL implements Contract\Persistence
     public function getMigrations(): array
     {
         return $this->dbh
-            ->query("SELECT `realm`, `name`, `content`, `migrated_at` FROM `_figment_migration_log`")
+            ->query("SELECT `content`, `migrated_at` FROM `_figment_migration_log`")
             ->allCallback(
-                fn(string $realm, string $name, string $content, int $migratedAt) => new PerstistedMigration(
-                    $realm, $name, $content,
-                    \DateTimeImmutable::createFromTimestamp($migratedAt)
+                fn(string $content, int $migrated_at) => new PersistedMigration(
+                    $content,
+                    \DateTimeImmutable::createFromTimestamp($migrated_at)
                 )
             );
     }
@@ -64,12 +64,11 @@ class MySQL implements Contract\Persistence
     {
         $this->dbh->execute(Builder::simple("
             INSERT INTO `_figment_migration_log`
-                (`realm`, `name`, `content`, `migrated_at`)
-            VALUES (:realm, :name, :content, :at)
+                (`name`, `content`, `migrated_at`)
+            VALUES (:name, :content, :at)
             ",
             [
-                ':realm' => $migration->getRealm(),
-                ':name' => $migration->getName(),
+                ':name' => $migration->name,
                 ':content' => $migration->getSourceCode(),
                 ':at' => time()
             ]
@@ -79,13 +78,13 @@ class MySQL implements Contract\Persistence
     public function deleteFromLog(Migration $migration): void
     {
         $affectedRows = $this->dbh->execute(Builder::simple(
-            "DELETE FROM `_figment_migration_log` WHERE `name` = :name AND `realm` = :realm",
-            [':realm' => $migration->getRealm(), ':name' => $migration->getName()]
+            "DELETE FROM `_figment_migration_log` WHERE `name` = :name",
+            [':name' => $migration->name]
         ))->numberOfAffectedRows;
 
         if ($affectedRows === 0) {
             throw new \RuntimeException(
-                "Could not remove migration {$migration->getRealm()}/{$migration->getName()} from the log"
+                "Could not remove migration {$migration->name} from the log"
             );
         }
     }
@@ -115,18 +114,17 @@ class MySQL implements Contract\Persistence
 
         $this->dbh->execute("
             CREATE TABLE `_figment_migration_log` (
-                `realm` varbinary(255) NOT NULL,
                 `name` varbinary(255) NOT NULL,
                 `content` LONGBLOB NOT NULL,
                 `migrated_at` BIGINT UNSIGNED NOT NULL,
-                PRIMARY KEY (`realm`, `name`)
+                PRIMARY KEY (`name`)
             );
         ");
 
         $this->dbh->execute(
             Builder::simple(
                 "
-                    INSERT INTO `_figment_migration_status` (`id`, `status`, `error`, `migrated_at`)
+                    INSERT INTO `_figment_migration_status` (`id`, `status`, `error`, `updated_at`)
                     VALUES (:id, :status, :error, :at)
                 ",
                 [
@@ -137,5 +135,10 @@ class MySQL implements Contract\Persistence
                 ]
             )
         );
+    }
+
+    public function getLabel(): string
+    {
+        return 'MySQL Persistence';
     }
 }

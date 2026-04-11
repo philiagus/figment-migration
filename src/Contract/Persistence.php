@@ -6,7 +6,7 @@ namespace Philiagus\Figment\Migration\Contract;
 use Philiagus\Figment\Migration\Enum\MigrationStatus;
 use Philiagus\Figment\Migration\MigrationStatusDTO;
 
-interface Persistence extends MigrationSource {
+interface Persistence extends MigrationProvider {
 
     public function getStatus(): MigrationStatusDTO;
 

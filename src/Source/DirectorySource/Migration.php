@@ -3,50 +3,31 @@ declare(strict_types=1);
 
 namespace Philiagus\Figment\Migration\Source\DirectorySource;
 
-use Philiagus\Figment\Migration\Contract;
-use Philiagus\Figment\Migration\MigrationClosure;
+use Philiagus\Figment\Migration\Migration\BaseMigration;
 
-readonly class Migration implements Contract\Migration
+readonly class Migration extends BaseMigration
 {
 
-    private string $name;
-
-    private Contract\MigrationClosure $closure;
-
-    /**
-     * @param string $realm
-     * @param string $fullPath
-     */
-    public function __construct(
-        private string $realm,
-        private string $fullPath
-    )
+    public function __construct(private string $fullPath)
     {
-        $this->name = basename($this->fullPath, '.php');
+        parent::__construct(require $this->fullPath);
     }
 
-    public function getName(): string
-    {
-        return $this->name;
-    }
-
-    public function getRealm(): string
-    {
-        return $this->realm;
-    }
-
+    #[\Override]
     public function getSourceCode(): string
     {
         return file_get_contents($this->fullPath);
     }
 
-    public function getClosure(): Contract\MigrationClosure
-    {
-        return $this->closure ??= new MigrationClosure(require $this->fullPath);
-    }
-
+    #[\Override]
     public function getMigratedAt(): null
     {
         return null;
+    }
+
+    #[\Override]
+    public function getSourceName(): string
+    {
+        return 'file ' . $this->fullPath;
     }
 }

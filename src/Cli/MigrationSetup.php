@@ -23,18 +23,18 @@ class MigrationSetup implements Command
 
     public function invoke(Terminal $terminal): int
     {
-        $out = $terminal->stdout();
+        $out = $terminal->stdout;
         if ($this->persistence->hasInfrastructure()) {
             $out->out(Color::GREEN, 'Migration persistence infrastructure already exists');
 
             return 0;
         }
-        if ($this->persistence->isSafeForInfrastructure()) {
+        if (!$this->persistence->isSafeForInfrastructure()) {
             $out->println('The persistence does not seem to be safe for setting up migration infrastructure!', Color::RED, Format::BOLD);
         }
         retry:
         $out->print('Do you want to create the infrastructure? [yes|no] ');
-        $response = match ($terminal->stdin()->readLine()) {
+        $response = match ($terminal->stdin->readLine()) {
             'yes' => true,
             'no' => false,
             default => null
@@ -48,9 +48,6 @@ class MigrationSetup implements Command
                 '!'
             )->ln();
             goto retry;
-        }
-        if ($response === false) {
-            return 1;
         }
         if ($response === false) {
             return 1;

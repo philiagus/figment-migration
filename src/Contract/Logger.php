@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Philiagus\Figment\Migration\Contract;
 
-interface MigrationLogger {
+interface Logger {
 
-    public function logTaskStart(string $taskName): void;
-
-    public function logTaskResult(mixed $result): void;
+    public function log(string $message): void;
 
 }

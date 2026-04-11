@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 namespace Philiagus\Figment\Migration\Contract;
 
-interface MigrationSource {
+interface MigrationProvider {
 
     public function getMigrations(): array;
+
+    public function getLabel(): string;
 
 }

@@ -7,8 +7,9 @@ use Philiagus\Figment\Container\Contract\Container;
 
 interface MigrationClosure {
 
-    public function getDependencies(): array;
+    /** @var string[] */
+    public array $predecessors {get;}
 
-    public function invoke(Container $container): TaskExecutor;
+    public function getExecutor(Container $container, Logger $logger): TaskExecutor;
 
 }
